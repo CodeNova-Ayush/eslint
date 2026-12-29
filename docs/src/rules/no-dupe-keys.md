@@ -6,7 +6,7 @@ handled_by_typescript: true
 
 
 
-Multiple properties with the same key in object literals can cause unexpected behavior in your application.
+When two data properties in an object literal have the same key, the second value overwrites the first. In the following example, `foo.bar` is `"qux"`.
 
 ```js
 const foo = {
@@ -17,7 +17,9 @@ const foo = {
 
 ## Rule Details
 
-This rule disallows duplicate keys in object literals.
+This rule disallows duplicate keys in object literals. It checks computed keys when it can determine the property name, such as `["bar"]`.
+
+A getter and a setter can share a key. Two getters or two setters with the same key are duplicates.
 
 Examples of **incorrect** code for this rule:
 
@@ -40,6 +42,16 @@ const baz = {
     0x1: "baz",
     1: "qux"
 };
+
+const computed = {
+    bar: "baz",
+    ["bar"]: "qux"
+};
+
+const duplicateGetters = {
+    get value() { return 1; },
+    get value() { return 2; }
+};
 ```
 
 :::
@@ -54,6 +66,12 @@ Examples of **correct** code for this rule:
 const foo = {
     bar: "baz",
     quxx: "qux"
+};
+
+const counter = {
+    count: 0,
+    get value() { return this.count; },
+    set value(n) { this.count = n; }
 };
 
 const obj = {
